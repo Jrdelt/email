@@ -5,7 +5,9 @@ import {
   getAttr,
   hasAttr,
   isFormEl,
+  defaultViewOf,
   nodeTypeOf,
+  queryAll,
   ownerDocOf,
   parentElementOf,
   rawLinkTarget,
@@ -295,6 +297,23 @@ const HOSTISH_RE = /[.:]|[^\x00-\x7f]/;
 const RLO_RE = /\u202e/;
 const RLO_RUN_RE = /\u202e([^\u202c]*)(?:\u202c|$)/g; // right-to-left override up to its pop (or the end)
 const OVERRIDE_RE = /(?:bidi|isolate)-override/i;
+// CSS that can add text the DOM does not hold: ::before / ::after with a content string ("www" + "." + "paypal").
+const GENERATED_RE = /::?(?:before|after)\b/i;
+const REPLACED_TAGS = new Set(['img', 'br', 'hr', 'wbr', 'input', 'video', 'audio', 'iframe', 'embed', 'object', 'canvas']);
+const HOST_PART_RE = /[\p{L}\p{N}.:/@]/u;
+const CSS_STRING_RE = /"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'/g;
+
+/** The text a computed `content` value shows: its quoted strings joined (counters, images and keywords show none). */
+export function generatedText(content: string): string {
+  if (!content || content === 'none' || content === 'normal') return '';
+  let out = '';
+  for (const m of content.matchAll(CSS_STRING_RE)) {
+    out += (m[1] ?? m[2] ?? '').replace(/\\([0-9a-f]{1,6})\s?|\\(.)/gi, (_, hex: string | undefined, ch: string | undefined) =>
+      hex !== undefined ? String.fromCodePoint(Math.min(parseInt(hex, 16), 0x10ffff) || 0xfffd) : (ch ?? ''),
+    );
+  }
+  return out;
+}
 const NOT_RENDERED_TAGS = new Set(['style', 'script', 'noscript', 'template']);
 
 const reverseText = (t: string): string => [...t].reverse().join('');
@@ -429,7 +448,36 @@ function linkTextReader(root: Element): { read(el: Element): LinkText; exceeded(
   // Created on first use: most links never need them. Every link's ancestors are checked for a bidi override only
   // when the body can have one (a <bdo>, an inline unicode-bidi, or CSS that mentions an override), and from the
   // computed style only in that last case.
-  let styles: { style: StyleOf | null; bidi: (el: Element) => BidiOverride; reorders: boolean } | null = null;
+  let styles: {
+    style: StyleOf | null;
+    bidi: (el: Element) => BidiOverride;
+    reorders: boolean;
+    /** Text CSS adds before/after the element's content, or null when the body's CSS has no ::before/::after. */
+    generated: ((el: Element) => { before: string; after: string }) | null;
+  } | null = null;
+  const pseudoMemo = new Map<Element, { before: string; after: string }>();
+  const pseudoUsed = { before: false, after: false }; // which of them the body's CSS mentions at all
+  const NO_PSEUDO = { before: '', after: '' };
+  const pseudoText = (el: Element): { before: string; after: string } => {
+    let v = pseudoMemo.get(el);
+    if (v) return v;
+    v = NO_PSEUDO;
+    if (REPLACED_TAGS.has(tagOf(el))) return v; // replaced elements draw no ::before/::after
+    left -= 8; // up to two more style reads: within the shared work budget
+    const win = defaultViewOf(ownerDocOf(el));
+    if (left >= 0 && win) {
+      try {
+        v = {
+          before: pseudoUsed.before ? generatedText(win.getComputedStyle(el, '::before').content) : '',
+          after: pseudoUsed.after ? generatedText(win.getComputedStyle(el, '::after').content) : '',
+        };
+      } catch {
+        /* not an element of this window */
+      }
+    }
+    pseudoMemo.set(el, v);
+    return v;
+  };
   const styling = () => {
     if (!styles) {
       const style = styleReader(ownerDocOf(root), LINK_STYLE_CHECKS, () => {
@@ -437,7 +485,14 @@ function linkTextReader(root: Element): { read(el: Element): LinkText; exceeded(
       });
       const css = cssMentions(root, OVERRIDE_RE);
       const markup = css || Element.prototype.querySelector.call(root, 'bdo, [style*="bidi" i]') !== null;
-      styles = { style, bidi: markup ? bidiOverrides(root, css ? style : null) : () => null, reorders: markup };
+      styles = {
+        style,
+        bidi: markup ? bidiOverrides(root, css ? style : null) : () => null,
+        reorders: markup,
+        generated: cssMentions(root, GENERATED_RE) ? pseudoText : null,
+      };
+      pseudoUsed.before = styles.generated !== null && cssMentions(root, /::?before\b/i);
+      pseudoUsed.after = styles.generated !== null && cssMentions(root, /::?after\b/i);
     }
     return styles;
   };
@@ -451,34 +506,81 @@ function linkTextReader(root: Element): { read(el: Element): LinkText; exceeded(
     }
   }
   const rendered = (el: Element): string | null => {
-    const { style, bidi } = styling();
+    const { style, bidi, generated } = styling();
     // Only what hides part of the link counts (elements inside it): a link hidden as a whole is not read at all.
     const hidden = cssHiddenText(el, style);
-    const w = ownerDocOf(el).createTreeWalker(el, 0x4 /* SHOW_TEXT */);
     let out = '';
     let run = '';
     let runOwner: BidiOverride = null;
-    for (let n = w.nextNode(); n; n = w.nextNode()) {
-      left -= 1;
-      if (left < 0) return null;
-      const parent = n.parentNode;
-      const pe = parent !== null && nodeTypeOf(parent) === 1 ? (parent as Element) : null;
-      if (!pe || NOT_RENDERED_TAGS.has(tagOf(pe)) || hidden?.(pe)) continue;
-      const t = n.nodeValue ?? '';
-      left -= t.length;
-      if (left < 0) return null;
-      const ov = bidi(pe);
+    const emit = (t: string, owner: Element): void => {
+      const ov = bidi(owner);
       if ((ov?.owner ?? null) !== (runOwner?.owner ?? null)) {
         out += runOwner?.rtl ? reverseText(run) : run;
         run = '';
         runOwner = ov;
       }
       run += t;
+    };
+    // With ::before/::after in the body's CSS, elements are walked too: each one's generated text goes where the
+    // browser draws it (before its content, and after its last descendant).
+    const open: Element[] = [];
+    const close = (until: Node | null): void => {
+      while (open.length && !(until && Node.prototype.contains.call(open[open.length - 1]!, until))) {
+        const e = open.pop()!;
+        const after = generated!(e).after;
+        if (after && !(e !== el && hidden?.(e))) emit(after, e);
+      }
+    };
+    const enter = (e: Element): void => {
+      if (NOT_RENDERED_TAGS.has(tagOf(e))) return;
+      const before = generated!(e).before;
+      if (before && !(e !== el && hidden?.(e))) emit(before, e);
+      open.push(e);
+    };
+    if (generated) enter(el);
+    const w = ownerDocOf(el).createTreeWalker(el, generated ? 0x5 /* SHOW_ELEMENT | SHOW_TEXT */ : 0x4 /* SHOW_TEXT */);
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      left -= 1;
+      if (left < 0) return null;
+      if (nodeTypeOf(n) === 1) {
+        close(n);
+        enter(n as Element);
+        continue;
+      }
+      if (generated) close(n);
+      const parent = n.parentNode;
+      const pe = parent !== null && nodeTypeOf(parent) === 1 ? (parent as Element) : null;
+      if (!pe || NOT_RENDERED_TAGS.has(tagOf(pe)) || hidden?.(pe)) continue;
+      const t = n.nodeValue ?? '';
+      left -= t.length;
+      if (left < 0) return null;
+      emit(t, pe);
     }
-    out += runOwner?.rtl ? reverseText(run) : run;
+    if (generated) close(null);
+    if (left < 0) return null;
+    const last = runOwner as BidiOverride;
+    out += last?.rtl ? reverseText(run) : run;
     return out.replace(RLO_RUN_RE, (_, inner: string) => reverseText(inner));
   };
+  /** Whether CSS adds text to this link (its own ::before/::after or an element's inside it), within the budget. */
+  const addsText = (el: Element): boolean => {
+    const generated = styling().generated;
+    if (!generated) return false;
+    // Bullets, arrows and spaces cannot be part of a host or URL; letters, digits, dots, colons and slashes can.
+    const one = (e: Element): boolean => {
+      const g = generated(e);
+      return (g.before !== '' || g.after !== '') && HOST_PART_RE.test(normalizeShownText(g.before + g.after));
+    };
+    if (one(el)) return true;
+    for (const e of queryAll(el, '*')) {
+      if (left < 0) return true; // undecided: rendered() then reports the spent budget (fail closed)
+      if (one(e)) return true;
+    }
+    return left < 0;
+  };
   const needsRendered = (el: Element, raw: string): boolean => {
+    // Generated text can supply the dots or the whole host, so it is checked before the "can this show a host" tests.
+    if (addsText(el)) return true;
     if (!HOSTISH_RE.test(raw)) return false;
     const rlo = RLO_RE.test(raw);
     if (!rlo && Element.prototype.querySelector.call(el, '*') === null && styling().bidi(el) === null) return false;
@@ -708,6 +810,30 @@ function styleReader(doc: Document, budget = STYLE_CHECKS, refused?: () => void)
   };
 }
 
+// Far enough that no viewport shows it: the usual "left:-9999px" / "text-indent:-9999px" way to keep text in the
+// markup but out of sight (also how a hidden splitter can sit inside "www.pay|pal.com").
+const OFF_SCREEN_PX = 2000;
+const farNegative = (v: string): boolean => parseFloat(v) <= -OFF_SCREEN_PX;
+
+/** Positioned, shifted or translated far outside any viewport. */
+function movedOffScreen(cs: CSSStyleDeclaration): boolean {
+  if (cs.position !== 'static' && cs.position !== '' && (farNegative(cs.left) || farNegative(cs.top))) return true;
+  if (farNegative(cs.marginLeft) || farNegative(cs.marginTop)) return true;
+  // matrix(a, b, c, d, tx, ty): a zero scale, or a far translation.
+  const m = /^matrix\(([^)]+)\)$/.exec(cs.transform ?? '');
+  if (!m) return false;
+  const [a, , , d, tx, ty] = m[1]!.split(',').map((x) => parseFloat(x));
+  return a === 0 || d === 0 || tx! <= -OFF_SCREEN_PX || ty! <= -OFF_SCREEN_PX;
+}
+
+/** Clipped to nothing: clip-path inset(100%)/circle(0), or the legacy clip: rect(0 0 0 0) on a positioned box. */
+function clippedAway(cs: CSSStyleDeclaration): boolean {
+  const path = cs.getPropertyValue('clip-path');
+  if (/^inset\(\s*(?:100%|50%)/.test(path) || /^(?:circle|ellipse)\(\s*0(?:px|%)?[\s)]/.test(path)) return true;
+  const clip = cs.getPropertyValue('clip');
+  return /^rect\(\s*0(?:px)?[\s,]+0(?:px)?[\s,]+0(?:px)?[\s,]+0(?:px)?\s*\)$/.test(clip) && /absolute|fixed/.test(cs.position);
+}
+
 /**
  * The element's own box keeps its content from being seen: not rendered (also the `hidden` attribute, whose UA
  * display:none a stylesheet may lack), transparent, or clipped to nothing.
@@ -715,6 +841,7 @@ function styleReader(doc: Document, budget = STYLE_CHECKS, refused?: () => void)
 function hidesBox(el: Element, cs: CSSStyleDeclaration): boolean {
   if (cs.display === 'none' || cs.getPropertyValue('content-visibility') === 'hidden' || isZero(cs.opacity)) return true;
   if (hasAttr(el, 'hidden')) return true;
+  if (movedOffScreen(cs) || clippedAway(cs)) return true;
   const overflow = `${cs.getPropertyValue('overflow')} ${cs.overflowX} ${cs.overflowY}`;
   return (
     /hidden|clip/.test(overflow) && (isZero(cs.height) || isZero(cs.maxHeight) || isZero(cs.width) || isZero(cs.maxWidth))
@@ -758,7 +885,12 @@ function cssHiddenText(root: Element, style: StyleOf | null = styleReader(ownerD
     hidden = boxHidden(parent);
     if (!hidden) {
       const cs = style(parent);
-      hidden = cs !== null && (cs.visibility === 'hidden' || cs.visibility === 'collapse' || parseFloat(cs.fontSize) < 1);
+      hidden =
+        cs !== null &&
+        (cs.visibility === 'hidden' ||
+          cs.visibility === 'collapse' ||
+          parseFloat(cs.fontSize) < 1 ||
+          farNegative(cs.textIndent)); // inherited: the line starts far off-screen
     }
     texts.set(parent, hidden);
     return hidden;

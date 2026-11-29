@@ -9,6 +9,7 @@ import {
   MAX_LINKS,
   bodyText,
   capLinkText,
+  generatedText,
   capText,
   inlineAttachmentsIn,
   parseSenderHeader,
@@ -613,5 +614,33 @@ describe('text hidden by CSS cannot push the shown message out of the sample', (
       }
     }
     shown(bodyText(m));
+  });
+});
+
+describe('link text the reader sees: off-screen filler and CSS-generated text', () => {
+  const H = 'https://login-verify.example/signin';
+  const scored = (html: string) => scanLinks(body(html)).links.map((l) => l.text);
+
+  it('leaves out a splitter moved or clipped out of sight, so "www.pay|pal.com" reads www.paypal.com', () => {
+    for (const style of [
+      'position:absolute;left:-9999px',
+      'position:absolute;top:-9999px',
+      'position:absolute;margin-left:-9999px',
+      'position:absolute;clip-path:inset(100%)',
+    ]) {
+      expect(scored(`<a href="${H}">www.pay<span style="${style}">X Y</span>pal.com</a>`), style).toContain('www.paypal.com');
+    }
+  });
+
+  it('keeps text that is merely positioned, so ordinary layouts read as before', () => {
+    expect(scored(`<a href="${H}">Read <span style="position:relative;left:-2px">more</span></a>`)).toEqual(['Read more']);
+  });
+
+  it('reads the strings of a computed content value, with CSS escapes, and nothing from keywords or images', () => {
+    expect(generatedText('"."')).toBe('.');
+    expect(generatedText('"www" "." \'paypal\'')).toBe('www.paypal');
+    expect(generatedText('"\\2e com"')).toBe('.com');
+    expect(generatedText('"a\\"b"')).toBe('a"b');
+    for (const v of ['none', 'normal', '', 'counter(item)', 'url(x.png)']) expect(generatedText(v), v).toBe('');
   });
 });
