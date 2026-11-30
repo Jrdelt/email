@@ -8,7 +8,7 @@
 
 | Browser | Engine | Manifest & API | Extension Store / Install Method | Current Build Status |
 |---|---|---|---|---|
-| **Google Chrome** (Desktop MV3) | Chromium / Blink | MV3 (`service_worker`, `storage.managed_schema`) | [Chrome Web Store](https://chromewebstore.google.com) (`0.1.0` submitted 2026-11-23, in review; local `chrome-mv3/`) | Supported (`build:chrome`) |
+| **Google Chrome** (Desktop MV3) | Chromium / Blink | MV3 (`service_worker`, `storage.managed_schema`) | [Chrome Web Store](https://chromewebstore.google.com) (`0.1.0` published; `0.2.0` package ready to upload; local `chrome-mv3/`) | Supported (`build:chrome`) |
 | **Microsoft Edge** | Chromium / Blink | MV3 (`service_worker`, `storage.managed_schema`) | Microsoft Partner Center — Edge Add-ons | Supported (`build:edge`) |
 | **Mozilla Firefox** (`142.0+` desktop) | Gecko | MV3 (`gecko.id`, `data_collection_permissions`) | addons.mozilla.org (AMO) (`0` errors, `0` warnings via `addons-linter`) | Supported on desktop (`build:firefox`); Firefox for Android is not tested or supported |
 | **Brave** | Chromium / Blink | MV3 Chromium bundle | Installs directly from **Chrome Web Store** or unpacked via `brave://extensions` | Installs the Chrome build (not tested separately) |

@@ -93,8 +93,8 @@ uv run pytest
 | `chrome-mv3/` | Gitignored unpacked Chrome MV3 build synced automatically on `npm run build` |
 | [`ml/`](ml/) | Python feature extraction, parity fixtures, and upcoming model training (`uv`) |
 | [`store/`](store/) | Store listing text and graphics ([store/README.md](store/README.md)) |
-| [`docs/`](docs/) | [browser-support-and-stores.md](docs/browser-support-and-stores.md), [hipaa-and-compliance.md](docs/hipaa-and-compliance.md), [privacy.md](docs/privacy.md), [threat-model.md](docs/threat-model.md), [ROADMAP.md](docs/ROADMAP.md), [research-defense-in-depth.md](docs/research-defense-in-depth.md) |
-| Community & Store | [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [CHROMEWEBSTORE.md](CHROMEWEBSTORE.md), [LICENSE](LICENSE) |
+| [`docs/`](docs/) | [architecture.md](docs/architecture.md), [browser-support-and-stores.md](docs/browser-support-and-stores.md), [hipaa-and-compliance.md](docs/hipaa-and-compliance.md), [privacy.md](docs/privacy.md), [threat-model.md](docs/threat-model.md), [ROADMAP.md](docs/ROADMAP.md), [research-defense-in-depth.md](docs/research-defense-in-depth.md) |
+| Community & Store | [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [CHROMEWEBSTORE.md](CHROMEWEBSTORE.md), [CHANGELOG.md](CHANGELOG.md), [LICENSE](LICENSE) |
 
 ## Privacy & HIPAA Compliance
 

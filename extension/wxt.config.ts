@@ -23,13 +23,15 @@ export default defineConfig({
     },
   },
   manifest: ({ browser }) => ({
-    name: 'Phishing Email Detector',
+    // Store name and short description: keep in step with store/listing/name.txt and summary.txt.
+    name: 'Phishing Email Detector – Scam Link Warnings',
     description:
-      'Warns about phishing in webmail. Email content stays in your browser; only sender and clicked link domains are checked.',
+      'Spots phishing and scam emails in Gmail, Outlook and more. Pauses risky links and attachments. Email content stays in your browser.',
     homepage_url: 'https://github.com/Jrdelt/email',
     icons: ICONS,
     action: {
       default_icon: ICONS,
+      default_title: 'Phishing Email Detector',
     },
     permissions: ['storage'],
     host_permissions: WEBMAIL_MATCHES,

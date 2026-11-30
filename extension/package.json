@@ -1,7 +1,7 @@
 {
   "name": "phishing-email-detection-extension",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Privacy-first browser extension for local phishing detection in webmail",
   "license": "MIT",
   "repository": {
