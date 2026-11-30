@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // @vitest-environment-options {"url":"https://mail.google.com/mail/u/0/#inbox"}
 // C2: an untrusted email whose body scores safe but carries an inline download (<a download href="data:...">).
-// Its ordinary links stay usable, yet the download is always blocked (AGENTS.md: attachments from untrusted
+// Its ordinary links stay usable, yet the download is always blocked (CONTRIBUTING.md: attachments from untrusted
 // email are locked even when the body scores safe). A click on the download before the first scan is held too.
 //
 // The filename is deliberately benign (minutes.pdf). A dangerous name such as invoice.pdf.html is classified as a

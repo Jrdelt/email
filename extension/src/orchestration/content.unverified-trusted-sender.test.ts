@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // @vitest-environment-options {"url":"https://mail.google.com/mail/u/0/#inbox"}
-// C15: the AGENTS.md allowlist rule. The sender's exact address is in storage.local "trustedSenders", but Gmail shows
+// C15: the CONTRIBUTING.md exact-address trust rule. The sender's exact address is in storage.local "trustedSenders", but Gmail shows
 // that it could not verify the sender (a "couldn't verify" label outside the body, src/adapters/gmail.ts
 // isUnauthenticated), or, in the next conversation, that the email came "via" another organisation's relay that is
 // not a known email service (Gmail's span.go label), or one under an IDN TLD the hostname check cannot parse.

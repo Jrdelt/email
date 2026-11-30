@@ -11,7 +11,7 @@ jobs:
     timeout-minutes: 20
     defaults: { run: { working-directory: extension } }
     steps:
-      # Actions are pinned to full commit SHAs (tags can be moved); Dependabot keeps them current.
+      # Actions are pinned to full commit SHAs (tags can be moved); update the SHA and version comment together.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false

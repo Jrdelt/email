@@ -2,7 +2,7 @@
 // @vitest-environment-options {"url":"https://p55-mail.icloud-sandbox.com/applications/mail2-message/current/en-us/index.html"}
 // An iCloud message frame looks up a pressed element among its inline downloads only while its decision is pending
 // (a scan is due or the app frame has not answered yet), and extracts the body for that at most once per DOM change.
-// Once decided, a press in the body extracts nothing (AGENTS.md: content script idle CPU ~0).
+// Once decided, a press in the body extracts nothing (CONTRIBUTING.md: content script idle CPU ~0).
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { extractICloudSandbox } from '../adapters/icloud';
 import { $, type Msg, bootContent, click, deliver, fire, tick, until } from './harness';

@@ -2,7 +2,7 @@
 // @vitest-environment-options {"url":"https://mail.google.com/mail/u/0/#inbox"}
 // A click on an external link right after an email opens, while the sender's own domain lookup is still running,
 // is held for the destination's lookup (and the sender's verdict). If the sender lookup brings a domain warning
-// during that wait, the email is locked (AGENTS.md: a domain warning pauses every link), so the held click must
+// during that wait, the email is locked (CONTRIBUTING.md: a domain warning pauses every link), so the held click must
 // not open afterwards, whatever the destination's lookup says or however long it takes.
 import { beforeAll, describe, expect, it } from 'vitest';
 import { $, type Msg, bootContent, click, gmailMessage, navigations, tick, until } from './harness';

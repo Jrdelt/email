@@ -3,7 +3,7 @@
 // While a scan is pending (any DOM change starts the 400 ms debounce), a press on something the last scan did not
 // see is looked up in a fresh extraction of the page, so that an attachment that just appeared is still held. That
 // extraction covers every open message: it must run at most once per DOM change, not on each of the pointerdown,
-// mousedown and click of every press, and never for Space/Enter typed into a reply (AGENTS.md: debounce DOM
+// mousedown and click of every press, and never for Space/Enter typed into a reply (CONTRIBUTING.md: debounce DOM
 // mutations, content script idle CPU ~0).
 import type { MockInstance } from 'vitest';
 import { beforeAll, describe, expect, it, vi } from 'vitest';

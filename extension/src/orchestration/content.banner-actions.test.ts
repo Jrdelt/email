@@ -2,7 +2,7 @@
 // @vitest-environment-options {"url":"https://mail.google.com/mail/u/0/#inbox"}
 // C22: the banner's own buttons, pressed as a user would (src/ui/banner.ts, closed shadow root captured by the
 // harness). The email scores safe, but Gmail could not verify its sender, so its links and its inline download are
-// paused behind a sender warning. "Always trust sender" is refused for such a sender (AGENTS.md: never auto-trust
+// paused behind a sender warning. "Always trust sender" is refused for such a sender (CONTRIBUTING.md: never auto-trust
 // an unauthenticated sender), Dismiss hides the banner until a paused link is clicked, "I trust this email" opens
 // links and download and remembers the email's SHA-256 fingerprint only, and Undo locks them again.
 import { beforeAll, describe, expect, it } from 'vitest';

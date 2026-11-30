@@ -9,7 +9,7 @@ This document synthesizes primary research, browser platform specifications (Chr
 
 ## 1. Executive Summary & Architectural Constraints
 
-Every recommendation below must respect the hard guarantees established in [AGENTS.md](../AGENTS.md), [docs/privacy.md](privacy.md), and [docs/threat-model.md](threat-model.md):
+Every recommendation below must respect the hard guarantees established in [CONTRIBUTING.md](../CONTRIBUTING.md#core-architectural-rules), [docs/privacy.md](privacy.md), and [docs/threat-model.md](threat-model.md):
 
 | Constraint | Current Budget / Rule | Implication for New Protections |
 |---|---|---|
@@ -50,7 +50,7 @@ Even when an email passed initial inspection (e.g., benign-looking prose linking
 A link clicked from email often redirects through 2–3 hops (e.g., legitimate marketing tracker or open redirect → fresh phishing domain), or triggers a drive-by SVG/HTML-smuggling download after leaving the webmail tab.
 
 According to Chrome's Manifest V3 documentation (`developer.chrome.com`):
-- Putting `<all_urls>` or `https://*/*` in `host_permissions` forces an alarming install-time warning (*"Read and change all your data on all websites"*), violating [AGENTS.md](../AGENTS.md) minimal-permission principles.
+- Putting `<all_urls>` or `https://*/*` in `host_permissions` forces an alarming install-time warning (*"Read and change all your data on all websites"*), violating the minimal-permission rule in [CONTRIBUTING.md](../CONTRIBUTING.md#core-architectural-rules).
 - However, MV3 supports **`optional_permissions`** (`webNavigation`, `downloads`) and **`optional_host_permissions`** (`https://*/*`, `http://*/*`), which **show zero warnings at install time** and are only prompted via `chrome.permissions.request()` if the user explicitly turns on an opt-in **"Extended Post-Click Shield"** toggle in the popup.
 - Furthermore, **`declarativeNetRequest`** without host permissions allows blocking requests by rule without triggering broad data-access warnings (whereas redirecting/modifying headers requires host permissions).
 

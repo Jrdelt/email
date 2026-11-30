@@ -33,7 +33,7 @@ def _ignored(path: str) -> bool:
 
 
 # Everything under ml/data/ except the provenance file: downloaded corpora hold third-party email content,
-# addresses and live phishing URLs, and their licences may forbid redistribution (AGENTS.md "Data").
+# addresses and live phishing URLs, and their licences may forbid redistribution (CONTRIBUTING.md "Data Stays Local").
 @pytest.mark.parametrize(
     "path",
     [

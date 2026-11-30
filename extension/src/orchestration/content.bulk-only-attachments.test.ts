@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // @vitest-environment-options {"url":"https://mail.google.com/mail/u/0/#inbox"}
-// An untrusted email's attachments are always blocked (AGENTS.md), however the adapter found them. Here Gmail's
+// An untrusted email's attachments are always blocked (CONTRIBUTING.md), however the adapter found them. Here Gmail's
 // attachment chips and shelf are not recognised (say, after a markup change), but its "Download all attachments"
 // control is: the adapter reports it as an attachment control only (attachmentContainers, no named attachment).
 // It must be locked like any attachment, with the attachment notice, not left clickable.

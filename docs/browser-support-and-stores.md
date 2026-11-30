@@ -98,4 +98,4 @@
 3. `npx addons-linter .output/firefox-mv3 --warnings-as-errors` → **0 errors, 0 warnings**.
 4. Store copy and privacy forms match `CHROMEWEBSTORE.md` and `docs/privacy.md` with zero unused `host_permissions`.
 5. Store API credentials from `wxt submit init` live in `extension/.env.submit`, which is gitignored (as is every `.env.*` except `.env.example`). Never commit them.
-6. CI uses `actions/checkout` v7.0.1, `actions/setup-node` v7.1.0 and `astral-sh/setup-uv` v10.3.3, pinned to commit SHAs; merge Dependabot's `github-actions` updates to keep them current.
+6. CI uses `actions/checkout` v7.0.1, `actions/setup-node` v7.1.0 and `astral-sh/setup-uv` v10.3.3, pinned to commit SHAs; when updating one, change the SHA and its version comment together.

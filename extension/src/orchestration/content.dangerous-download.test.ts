@@ -2,7 +2,7 @@
 // @vitest-environment-options {"url":"https://mail.google.com/mail/u/0/#inbox"}
 // C2 companion: the same safe-scoring email, but its inline download is named invoice.pdf.html (a disguised
 // double extension). A dangerous attachment is a warning, and any warning pauses every link in the email
-// (AGENTS.md "Lock links and attachments"), so here the links are locked as well as the download.
+// (CONTRIBUTING.md "Lock Links and Attachments"), so here the links are locked as well as the download.
 import { beforeAll, describe, expect, it } from 'vitest';
 import { $, type Msg, bootContent, click, gmailMessage, lastVerdict, settled } from './harness';
 

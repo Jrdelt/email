@@ -254,7 +254,7 @@ const attachmentNamesOf = (e: ScannableMsg): string[] =>
  * How many attachments a message has, for its locks, notice and fingerprint: its attachment items, or, when the
  * adapter recognised only attachment controls with no item in them (a lone "Download all" after a markup change),
  * one nameless attachment per control. The adapter reports those so that they are locked: an untrusted email's
- * attachments always are (AGENTS.md), however they were found.
+ * attachments always are (CONTRIBUTING.md), however they were found.
  */
 function attachmentCountOf(e: ScannableMsg, names: readonly string[]): number {
   const count = Math.max(names.length, e.attachments?.length ?? 0);

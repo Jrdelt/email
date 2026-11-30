@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // @vitest-environment-options {"url":"https://mail.google.com/mail/u/0/#inbox"}
 // A form that submits to a data: (or blob:) URL is an inline download: Chromium saves a non-renderable data:
-// response as a file. On an untrusted email it is attachment-locked like <a href="data:..."> (AGENTS.md: inline
+// response as a file. On an untrusted email it is attachment-locked like <a href="data:..."> (CONTRIBUTING.md: inline
 // data:/blob: downloads are always blocked), even when the body scores safe and shows no banner: the form (for
 // `action`) or the submitting control (for `formaction`) is locked, its target stashed, and submit, click and Enter
 // are cancelled. An ordinary https form stays usable.

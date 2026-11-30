@@ -2,7 +2,7 @@
 // @vitest-environment-options {"url":"https://mail.google.com/mail/u/0/#inbox"}
 // C8: domain warnings. The email's body scores safe and it is shown unlocked while its sender's domain is looked
 // up; when the lookup answers with a warning (src/domainIntel.ts intelWarnings: the domain does not exist, or was
-// registered days ago), the re-rendered verdict pauses every link (AGENTS.md: a domain/spam warning locks links).
+// registered days ago), the re-rendered verdict pauses every link (CONTRIBUTING.md: a domain/spam warning locks links).
 // Both answers are held back by the test, so the unlocked state before them is observable.
 import { beforeAll, describe, expect, it } from 'vitest';
 import { $, type Msg, bootContent, click, gmailMessage, lastVerdict, navigations, tick, until } from './harness';

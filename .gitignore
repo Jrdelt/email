@@ -11,7 +11,7 @@ __pycache__/
 coverage/
 store-upload/
 
-# Downloaded corpora and anything derived from them stay local (AGENTS.md "Data"); only the provenance file is tracked.
+# Downloaded corpora and anything derived from them stay local (CONTRIBUTING.md "Data Stays Local"); only the provenance file is tracked.
 /data/raw/
 /ml/data/*
 !/ml/data/SOURCES.md
